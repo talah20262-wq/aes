@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>جروب تواصل المحمودية | WhatsApp Style</title>
+    <title>تواصل النجم | جروب حر</title>
     
     <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-database-compat.js"></script>
@@ -13,251 +13,189 @@
     <style>
         :root { --wa-green: #25d366; --wa-teal: #075e54; --wa-bg: #e5ddd5; --wa-chat: #dcf8c6; }
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
-        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--wa-bg); height: 100vh; overflow: hidden; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--wa-bg); height: 100vh; display: flex; flex-direction: column; }
 
-        /* الهيدر بنمط واتساب */
-        header { background: var(--wa-teal); color: #fff; padding: 15px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
-        .user-info { display: flex; align-items: center; gap: 10px; }
-        #siteLogo { width: 45px; height: 45px; border-radius: 50%; border: 2px solid #fff; object-fit: cover; }
+        header { background: var(--wa-teal); color: #fff; padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 100; }
+        .site-info { display: flex; align-items: center; gap: 10px; }
+        #siteLogo { width: 40px; height: 40px; border-radius: 50%; border: 1px solid #fff; }
 
-        /* حاوية الصفحات */
-        .main-container { height: calc(100vh - 140px); overflow-y: auto; padding: 15px; }
-        .page { display: none; height: 100%; }
-        .page.active { display: block; animation: fadeIn 0.3s; }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-
-        /* فقاعات الدردشة */
-        .chat-bubble { max-width: 85%; padding: 10px; border-radius: 10px; margin-bottom: 10px; position: relative; font-size: 15px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
-        .bubble-me { background: var(--wa-chat); align-self: flex-start; margin-right: auto; }
-        .bubble-other { background: #fff; align-self: flex-end; margin-left: auto; }
-        .bubble-time { font-size: 10px; color: #888; display: block; text-align: left; margin-top: 5px; }
-
-        /* حافظة الملفات داخل الدردشة */
-        .file-card { background: rgba(0,0,0,0.05); padding: 10px; border-radius: 8px; border: 1px solid #ccc; display: flex; align-items: center; gap: 10px; margin-top: 5px; cursor: pointer; }
-        .file-card i { font-size: 24px; color: var(--wa-teal); }
-
-        /* الأزرار والإدخال */
-        .input-area { background: #f0f0f0; padding: 10px; display: flex; align-items: center; gap: 10px; position: fixed; bottom: 70px; width: 100%; }
-        .input-area input { flex: 1; padding: 12px; border-radius: 25px; border: none; outline: none; font-size: 16px; }
-        .send-btn { background: var(--wa-teal); color: #fff; border: none; width: 45px; height: 45px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-        .send-btn:active { transform: scale(0.9); }
-
-        /* ناف بار سفلي */
-        .bottom-nav { position: fixed; bottom: 0; width: 100%; background: #fff; display: flex; height: 70px; border-top: 1px solid #ddd; }
-        .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #666; cursor: pointer; font-size: 12px; }
-        .nav-item i { font-size: 22px; margin-bottom: 3px; }
-        .nav-item.active { color: var(--wa-teal); }
-
-        /* لوحة التحكم */
-        .admin-card { background: #fff; border-radius: 15px; padding: 20px; margin-bottom: 15px; border: 1px solid #ddd; }
-        .btn-full { width: 100%; padding: 12px; border-radius: 8px; border: none; background: var(--wa-teal); color: white; font-weight: bold; margin-top: 10px; cursor: pointer; }
+        /* منطقة الدردشة */
+        #chat-flow { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 10px; padding-bottom: 80px; }
+        .bubble { max-width: 85%; padding: 10px; border-radius: 12px; font-size: 15px; position: relative; box-shadow: 0 1px 2px rgba(0,0,0,0.1); line-height: 1.4; }
+        .me { background: var(--wa-chat); align-self: flex-start; border-top-right-radius: 0; }
+        .other { background: #fff; align-self: flex-end; border-top-left-radius: 0; }
         
-        .upload-trigger { background: #f9f9f9; border: 2px dashed #bbb; padding: 15px; border-radius: 12px; text-align: center; margin: 10px 0; cursor: pointer; }
-        .preview-img { width: 100%; border-radius: 10px; margin-top: 10px; display: none; }
+        .sender-name { font-size: 11px; font-weight: bold; color: var(--wa-teal); margin-bottom: 4px; display: block; }
+        .time { font-size: 9px; color: #888; display: block; text-align: left; margin-top: 4px; }
+
+        /* كارت الملفات */
+        .file-box { background: rgba(0,0,0,0.05); padding: 8px; border-radius: 8px; border: 1px solid #ddd; margin-top: 5px; display: flex; align-items: center; gap: 10px; cursor: pointer; text-decoration: none; color: inherit; }
+        .file-box i { font-size: 20px; color: var(--wa-teal); }
+
+        /* منطقة الإدخال السفلي */
+        .input-bar { background: #f0f0f0; padding: 10px; display: flex; align-items: center; gap: 8px; border-top: 1px solid #ccc; }
+        .input-bar input { flex: 1; padding: 12px; border-radius: 25px; border: 1px solid #ddd; outline: none; font-size: 15px; }
+        .icon-btn { color: var(--wa-teal); cursor: pointer; font-size: 20px; padding: 5px; }
+        .send-btn { background: var(--wa-teal); color: #fff; border: none; width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+
+        /* لوحة المالك */
+        .admin-page { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #fff; z-index: 1000; display: none; padding: 20px; overflow-y: auto; }
+        .admin-sec { background: #f9f9f9; padding: 15px; border-radius: 12px; margin-bottom: 15px; border: 1px solid #ddd; }
+        .btn-close { position: absolute; top: 15px; left: 15px; font-size: 24px; color: #333; }
+        .btn-full { width: 100%; padding: 12px; border-radius: 8px; border: none; background: var(--wa-teal); color: white; font-weight: bold; margin-top: 10px; }
+
+        .del-msg { color: red; font-size: 10px; cursor: pointer; float: left; margin-top: -15px; }
     </style>
 </head>
 <body>
 
 <header>
-    <div class="user-info">
-        <img id="siteLogo" src="">
+    <div class="site-info">
+        <img id="siteLogo" src="https://cdn-icons-png.flaticon.com/512/124/124034.png">
         <div>
-            <b id="siteNameDisplay">جروب المحمودية</b>
-            <div style="font-size: 11px; color: #dcf8c6;">متصل الآن</div>
+            <b id="siteTitleDisplay">تواصل المحمودية</b>
+            <div id="status-text" style="font-size: 10px; color: #dcf8c6;">اكتب اسمك للمشاركة</div>
         </div>
     </div>
-    <div onclick="handleLogin()"><i class="fas fa-ellipsis-v"></i></div>
+    <div onclick="openAdmin()"><i class="fas fa-cog"></i></div>
 </header>
 
-<div class="main-container" id="scroll-box">
-    
-    <div id="p-chat" class="page active" style="display: flex; flex-direction: column;">
-        <div id="chat-messages"></div>
-    </div>
+<div id="chat-flow"></div>
 
-    <div id="p-news" class="page">
-        <div id="news-list"></div>
-    </div>
-
-    <div id="p-admin" class="page">
-        <div class="admin-card">
-            <h3>📢 إرسال إشعار للمجموعة</h3>
-            <input type="text" id="noti-t" placeholder="عنوان التنبيه">
-            <textarea id="noti-b" style="width:100%; margin-top:10px; padding:10px" placeholder="نص التنبيه..."></textarea>
-            <button class="btn-full" onclick="pushNoti()">إرسال الآن</button>
-        </div>
-        
-        <div class="admin-card">
-            <h3>⚙️ إعدادات الموقع</h3>
-            <input type="text" id="sn" placeholder="اسم الجروب">
-            <label class="upload-trigger" for="own-f">
-                تغيير صورة البروفايل (النجم)
-                <input type="file" id="own-f" hidden accept="image/*" onchange="upPreview(this, 'own-pre')">
-            </label>
-            <img id="own-pre" class="preview-img">
-            <button class="btn-full" onclick="saveSettings()">حفظ الإعدادات</button>
-        </div>
-    </div>
-
-</div>
-
-<div class="input-area" id="msg-tools">
-    <label for="file-up" style="cursor:pointer; color:var(--wa-teal)"><i class="fas fa-paperclip fa-lg"></i></label>
-    <input type="file" id="file-up" hidden onchange="uploadFile(this)">
+<div class="input-bar">
+    <label for="up-file" class="icon-btn"><i class="fas fa-paperclip"></i></label>
+    <input type="file" id="up-file" hidden onchange="attachFile(this)">
     <input type="text" id="msg-input" placeholder="اكتب رسالة...">
-    <button class="send-btn" onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+    <button class="send-btn" onclick="send()"><i class="fas fa-paper-plane"></i></button>
 </div>
 
-<div class="bottom-nav">
-    <div class="nav-item active" onclick="nav('p-chat', this)"><i class="fab fa-whatsapp"></i>دردشة</div>
-    <div class="nav-item" onclick="nav('p-news', this)"><i class="fas fa-bullhorn"></i>أخبار</div>
-    <div class="nav-item" id="admin-nav" style="display:none" onclick="nav('p-admin', this)"><i class="fas fa-user-shield"></i>الإدارة</div>
-    <div class="nav-item" onclick="location.reload()"><i class="fas fa-sync"></i>تحديث</div>
+<div id="admin-p" class="admin-page">
+    <i class="fas fa-times btn-close" onclick="document.getElementById('admin-p').style.display='none'"></i>
+    <h2 style="margin-top:40px">لوحة التحكم</h2>
+    
+    <div class="admin-sec">
+        <h3>إعدادات الموقع</h3>
+        <input type="text" id="set-name" placeholder="اسم الجروب">
+        <button class="btn-full" onclick="saveSets()">حفظ</button>
+    </div>
+
+    <div class="admin-sec">
+        <h3>إرسال إشعار للكل</h3>
+        <input type="text" id="noti-t" placeholder="عنوان التنبيه">
+        <input type="text" id="noti-b" placeholder="نص التنبيه">
+        <button class="btn-full" onclick="sendNoti()">إرسال إشعار</button>
+    </div>
+    <button class="btn-full" style="background:#444" onclick="logout()">تسجيل خروج (تغيير الاسم)</button>
 </div>
 
 <script>
-    // تكوين Firebase
     const _dbUrl = atob("aHR0cHM6Ly9tYWhtb2R5YS03M2UwMy1kZWZhdWx0LXJ0ZGIuZmlyZWJhc2Vpby5jb20v");
     firebase.initializeApp({ databaseURL: _dbUrl });
     const db = firebase.database();
 
-    let user = JSON.parse(localStorage.getItem('mahmoudya_user'));
-    let tempFile = "";
+    let user = JSON.parse(localStorage.getItem('chat_user'));
+    let fileData = "";
 
     window.onload = () => {
+        if(!user) askForName();
+        else {
+            document.getElementById('status-text').innerText = "متصل باسم: " + user.name;
+            loadMessages();
+        }
         loadSettings();
-        loadChat();
-        loadNews();
-        if(user) updateUI();
-        else welcomeMsg();
     };
 
-    function welcomeMsg() {
-        Swal.fire({ title: 'أهلاً بك في جروبنا', text: 'يمكنك الدردشة، رفع الملفات، ومتابعة الأخبار فوراً!', icon: 'success' });
+    function askForName() {
+        Swal.fire({
+            title: 'مرحباً بك!',
+            text: 'اكتب اسمك لبدء التواصل في الجروب',
+            input: 'text',
+            allowOutsideClick: false,
+            confirmButtonText: 'دخول'
+        }).then(res => {
+            if(res.value) {
+                user = { name: res.value, role: 'visitor' };
+                localStorage.setItem('chat_user', JSON.stringify(user));
+                location.reload();
+            }
+        });
     }
 
     function loadSettings() {
         db.ref('settings').on('value', s => {
             const d = s.val() || {};
-            document.getElementById('siteNameDisplay').innerText = d.name || "جروب المحمودية";
-            document.getElementById('siteLogo').src = d.logo || "https://cdn-icons-png.flaticon.com/512/124/124034.png";
+            document.getElementById('siteTitleDisplay').innerText = d.name || "تواصل المحمودية";
         });
     }
 
-    // التنقل بين الصفحات
-    function nav(id, el) {
-        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-        document.getElementById(id).classList.add('active');
-        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-        el.classList.add('active');
-        // إخفاء منطقة الإدخال في صفحة الإدارة
-        document.getElementById('msg-tools').style.display = (id === 'p-admin') ? 'none' : 'flex';
-    }
-
-    // نظام الدردشة وحافظة الملفات
-    function loadChat() {
-        db.ref('group_chat').on('value', s => {
-            const box = document.getElementById('chat-messages'); box.innerHTML = "";
+    function loadMessages() {
+        db.ref('free_chat').on('value', s => {
+            const flow = document.getElementById('chat-flow'); flow.innerHTML = "";
             s.forEach(c => {
                 const m = c.val();
                 const isMe = user && m.sender === user.name;
-                box.innerHTML += `
-                    <div class="chat-bubble ${isMe ? 'bubble-me' : 'bubble-other'}">
-                        <b style="font-size:12px; color:var(--wa-teal)">${m.sender}</b><br>
+                flow.innerHTML += `
+                    <div class="bubble ${isMe ? 'me' : 'other'}">
+                        ${user?.role === 'owner' ? `<div class="del-msg" onclick="deleteMsg('${c.key}')"><i class="fas fa-trash"></i></div>` : ''}
+                        <span class="sender-name">${m.sender}</span>
                         ${m.text ? `<div>${m.text}</div>` : ''}
                         ${m.file ? `
-                            <div class="file-card" onclick="window.open('${m.file}')">
-                                <i class="fas fa-file-alt"></i>
-                                <div><small>ملف مرفق</small><br><b>تحميل الملف</b></div>
-                            </div>` : ''}
-                        <span class="bubble-time">${new Date(m.time).toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit'})}</span>
+                            <a href="${m.file}" target="_blank" class="file-box">
+                                <i class="fas fa-file-download"></i>
+                                <div><small>تمت مشاركة ملف</small><br><b>تحميل / عرض</b></div>
+                            </a>` : ''}
+                        <span class="time">${new Date(m.time).toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit'})}</span>
                     </div>`;
             });
-            document.getElementById('scroll-box').scrollTop = document.getElementById('scroll-box').scrollHeight;
+            flow.scrollTop = flow.scrollHeight;
         });
     }
 
-    function sendMessage() {
-        if(!user) return Swal.fire('تنبيه', 'يجب تسجيل الدخول للمشاركة');
-        const txt = document.getElementById('msg-input').value;
-        if(txt || tempFile) {
-            db.ref('group_chat').push({
+    function send() {
+        const inp = document.getElementById('msg-input');
+        if(inp.value || fileData) {
+            db.ref('free_chat').push({
                 sender: user.name,
-                text: txt,
-                file: tempFile,
+                text: inp.value,
+                file: fileData,
                 time: Date.now()
             });
-            document.getElementById('msg-input').value = "";
-            tempFile = "";
+            inp.value = ""; fileData = "";
         }
     }
 
-    function uploadFile(input) {
+    function attachFile(input) {
         if(input.files[0]) {
             const r = new FileReader();
-            r.onload = e => { 
-                tempFile = e.target.result; 
-                Swal.fire('تم إرفاق الملف، اضغط إرسال الآن');
-            };
+            r.onload = e => { fileData = e.target.result; Swal.fire('تم إرفاق الملف! اضغط إرسال'); };
             r.readAsDataURL(input.files[0]);
         }
     }
 
-    // إدارة المالك
-    function loadNews() {
-        db.ref('posts').on('value', s => {
-            const div = document.getElementById('news-list'); div.innerHTML = "";
-            s.forEach(c => {
-                const p = c.val();
-                div.innerHTML += `
-                    <div class="admin-card">
-                        <b style="color:var(--wa-teal)">${p.author}</b>
-                        <h4>${p.title}</h4>
-                        <p>${p.content}</p>
-                    </div>`;
-            });
-        });
-    }
-
-    function pushNoti() {
-        const t = document.getElementById('noti-t').value;
-        const b = document.getElementById('noti-b').value;
-        db.ref('push').set({ t, b, time: Date.now() }).then(() => Swal.fire('تم إرسال التنبيه للجميع'));
-    }
-
-    function upPreview(i, preId) {
-        if(i.files[0]){
-            let r = new FileReader();
-            r.onload = e => {
-                document.getElementById(preId).src = e.target.result;
-                document.getElementById(preId).style.display = "block";
-                tempFile = e.target.result;
-            };
-            r.readAsDataURL(i.files[0]);
-        }
-    }
-
-    function saveSettings() {
-        let u = { name: document.getElementById('sn').value };
-        if(tempFile) u.ownerPic = tempFile;
-        db.ref('settings').update(u).then(() => location.reload());
-    }
-
-    function updateUI() {
-        if(user.role === 'owner') document.getElementById('admin-nav').style.display = 'flex';
-    }
-
-    async function handleLogin() {
-        if(user) return Swal.fire('أهلاً بك يا ' + user.name);
+    async function openAdmin() {
         const { value: p } = await Swal.fire({ title: 'كلمة السر', input: 'password' });
         if(p === "2009257mama") {
-            localStorage.setItem('mahmoudya_user', JSON.stringify({role:'owner', name:'النجم'}));
-            location.reload();
-        } else if(p === "2009257ma") {
-            const n = await Swal.fire({ title: 'اسمك في الجروب', input: 'text' });
-            localStorage.setItem('mahmoudya_user', JSON.stringify({role:'publisher', name: n.value}));
-            location.reload();
+            user.role = 'owner';
+            localStorage.setItem('chat_user', JSON.stringify(user));
+            document.getElementById('admin-p').style.display = 'block';
+            loadMessages(); // لإظهار أزرار الحذف
+        } else {
+            Swal.fire('خطأ');
         }
+    }
+
+    function saveSets() {
+        const n = document.getElementById('set-name').value;
+        db.ref('settings').update({ name: n }).then(() => location.reload());
+    }
+
+    function deleteMsg(id) { if(confirm('حذف الرسالة؟')) db.ref('free_chat').child(id).remove(); }
+    function logout() { localStorage.clear(); location.reload(); }
+    
+    function sendNoti() {
+        const t = document.getElementById('noti-t').value;
+        const b = document.getElementById('noti-b').value;
+        db.ref('push').set({ t, b, time: Date.now() }).then(() => Swal.fire('تم الإرسال'));
     }
 </script>
 </body>
